@@ -1,16 +1,18 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from app.api.deps import get_current_user, get_db
+from app.models.user import User
+from app.crud.user import get_users
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 
 @router.get("/")
-def get_users():
-    return [{"username": "user1"}, {"username": "user2"}]
+def get_users(db: Session = Depends(get_db)):
+    users = get_users(db)
+    return users    
 
-@router.post("/")
-def create_user(user: dict):
-    return {"username": user.get("username"), "status": "created"}
 
 @router.get("/me")
-def get_current_user():
+def get_user(current_user: User = Depends(get_current_user)):
     # Aquí iría la lógica para obtener el usuario actual real
-    return {"username": "admin", "role": "administrator"}
+    return current_user
